@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Τα Λεφτά μου">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Τα Λεφτά μου</title>
+<style>
+  :root {
+    --bg: #101418;
+    --card: #1a2027;
+    --card2: #222a33;
+    --text: #e8edf2;
+    --muted: #8a96a3;
+    --green: #34c759;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --blue: #0a84ff;
+    --border: #2c3540;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  body { padding: env(safe-area-inset-top) 14px calc(30px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 24px; text-align: center; margin: 18px 0 14px; }
+  h1 .emoji { margin-right: 6px; }
+
+  .big-card {
+    background: linear-gradient(135deg, #3a2a10, #2a1f0d);
+    border: 1px solid #5a4520;
+    border-radius: 18px;
+    padding: 18px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .big-card .label { color: #ffd28a; font-size: 15px; }
+  .big-card .amount { font-size: 40px; font-weight: 800; color: var(--orange); margin-top: 4px; }
+  .big-card .amount.zero { color: var(--green); }
+  .big-card .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .cards3 { display: flex; gap: 8px; margin-bottom: 16px; }
+  .mini-card {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .mini-card .label { color: var(--muted); font-size: 12px; }
+  .mini-card .amount { font-size: 19px; font-weight: 700; margin-top: 4px; }
+  .mini-card.total .amount { color: var(--green); }
+  .mini-card.hand .amount { color: #ffd60a; }
+  .mini-card.bank .amount { color: var(--blue); }
+
+  .actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .btn {
+    border: none; border-radius: 14px;
+    padding: 16px;
+    font-size: 17px; font-weight: 700;
+    color: #fff; cursor: pointer;
+    width: 100%;
+    font-family: inherit;
+  }
+  .btn:active { opacity: .75; }
+  .btn.owed { background: #b06a00; }
+  .btn.paid { background: #1d7a3a; }
+  .btn.transfer { background: #14568f; }
+
+  /* Φόρμα */
+  .form-panel {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .form-panel.open { display: block; }
+  .form-panel h2 { font-size: 18px; margin: 0 0 12px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+  .field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 18px;
+    padding: 12px;
+    font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: var(--blue); }
+  #f-amount { font-size: 26px; font-weight: 700; text-align: center; }
+
+  .method-row { display: flex; gap: 8px; }
+  .method-btn {
+    flex: 1;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 16px; font-weight: 700;
+    padding: 14px 6px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .method-btn.sel-hand { border-color: #ffd60a; background: #33300e; }
+  .method-btn.sel-bank { border-color: var(--blue); background: #0e2233; }
+
+  .form-buttons { display: flex; gap: 8px; margin-top: 14px; }
+  .btn.save { background: var(--green); color: #04240f; }
+  .btn.cancel { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+
+  /* Ιστορικό */
+  .history-title { font-size: 17px; color: var(--muted); margin: 4px 0 10px; }
+  .entry {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+  .entry .icon { font-size: 22px; }
+  .entry .mid { flex: 1; min-width: 0; }
+  .entry .desc { font-size: 15px; font-weight: 600; }
+  .entry .date { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .entry .note { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: break-word; }
+  .entry .amt { font-size: 17px; font-weight: 800; white-space: nowrap; }
+  .entry .amt.plus { color: var(--green); }
+  .entry .amt.owedamt { color: var(--orange); }
+  .entry .amt.transferamt { color: var(--blue); }
+  .entry .del {
+    background: none; border: none; cursor: pointer;
+    font-size: 18px; padding: 6px; color: var(--muted);
+  }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<h1><span class="emoji">💰</span>Τα Λεφτά μου</h1>
+
+<div class="big-card">
+  <div class="label">Μου χρωστάει το αφεντικό</div>
+  <div class="amount" id="sum-owed">0,00 €</div>
+  <div class="sub" id="owed-sub"></div>
+</div>
+
+<div class="cards3">
+  <div class="mini-card total">
+    <div class="label">Έχω πάρει συνολικά</div>
+    <div class="amount" id="sum-received">0,00 €</div>
+  </div>
+  <div class="mini-card hand">
+    <div class="label">✋ Στο χέρι</div>
+    <div class="amount" id="sum-hand">0,00 €</div>
+  </div>
+  <div class="mini-card bank">
+    <div class="label">🏦 Στην τράπεζα</div>
+    <div class="amount" id="sum-bank">0,00 €</div>
+  </div>
+</div>
+
+<div class="actions" id="actions">
+  <button class="btn owed" onclick="openForm('owed')">🧾 Δούλεψα — μου χρωστάει</button>
+  <button class="btn paid" onclick="openForm('paid')">💶 Με πλήρωσε</button>
+  <button class="btn transfer" onclick="openForm('transfer')">🏦 Έβαλα μετρητά στην τράπεζα</button>
+</div>
+
+<div class="form-panel" id="form-panel">
+  <h2 id="f-title"></h2>
+  <div class="field">
+    <label>Ποσό (€)</label>
+    <input id="f-amount" type="text" inputmode="decimal" placeholder="0,00">
+  </div>
+  <div class="field" id="method-field" style="display:none">
+    <label>Πού τα πήρα;</label>
+    <div class="method-row">
+      <button type="button" class="method-btn" id="m-hand" onclick="setMethod('hand')">✋ Στο χέρι</button>
+      <button type="button" class="method-btn" id="m-bank" onclick="setMethod('bank')">🏦 Στην τράπεζα</button>
+    </div>
+  </div>
+  <div class="field">
+    <label>Ημερομηνία</label>
+    <input id="f-date" type="date">
+  </div>
+  <div class="field">
+    <label>Σημείωση (προαιρετικό)</label>
+    <input id="f-note" type="text" placeholder="π.χ. μεροκάματο Δευτέρας">
+  </div>
+  <div class="form-buttons">
+    <button class="btn cancel" onclick="closeForm()">Άκυρο</button>
+    <button class="btn save" onclick="saveEntry()">✔ Αποθήκευση</button>
+  </div>
+</div>
+
+<div class="history-title">📖 Ιστορικό</div>
+<div id="history"></div>
+
+<script>
+const STORAGE_KEY = 'lefta-entries-v1';
+let entries = [];
+let formType = null;   // 'owed' | 'paid' | 'transfer'
+let formMethod = null; // 'hand' | 'bank'
+
+function load() {
+  try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch (e) { entries = []; }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+function fmt(n) {
+  return n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return d + '/' + m + '/' + y;
+}
+function todayISO() {
+  const t = new Date();
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+
+function totals() {
+  let owed = 0, received = 0, hand = 0, bank = 0;
+  for (const e of entries) {
+    if (e.type === 'owed') owed += e.amount;
+    else if (e.type === 'paid') {
+      owed -= e.amount;
+      received += e.amount;
+      if (e.method === 'bank') bank += e.amount; else hand += e.amount;
+    } else if (e.type === 'transfer') {
+      hand -= e.amount;
+      bank += e.amount;
+    }
+  }
+  return { owed, received, hand, bank };
+}
+
+function render() {
+  const t = totals();
+  const owedEl = document.getElementById('sum-owed');
+  owedEl.textContent = fmt(Math.max(t.owed, 0));
+  owedEl.classList.toggle('zero', t.owed <= 0);
+  document.getElementById('owed-sub').textContent =
+    t.owed <= 0 ? '🎉 Δεν σου χρωστάει τίποτα!' :
+    'Μόλις σε πληρώσει, πάτα «Με πλήρωσε»';
+  document.getElementById('sum-received').textContent = fmt(t.received);
+  document.getElementById('sum-hand').textContent = fmt(t.hand);
+  document.getElementById('sum-bank').textContent = fmt(t.bank);
+
+  const hist = document.getElementById('history');
+  if (entries.length === 0) {
+    hist.innerHTML = '<div class="empty">Δεν υπάρχουν ακόμα κινήσεις.<br>Πάτα ένα από τα κουμπιά πάνω για να ξεκινήσεις! 👆</div>';
+    return;
+  }
+  const sorted = [...entries].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  hist.innerHTML = sorted.map(e => {
+    let icon, desc, amtClass, sign;
+    if (e.type === 'owed') {
+      icon = '🧾'; desc = 'Μου χρωστάει'; amtClass = 'owedamt'; sign = '+';
+    } else if (e.type === 'paid') {
+      icon = e.method === 'bank' ? '🏦' : '✋';
+      desc = e.method === 'bank' ? 'Πληρώθηκα στην τράπεζα' : 'Πληρώθηκα στο χέρι';
+      amtClass = 'plus'; sign = '+';
+    } else {
+      icon = '➡️'; desc = 'Κατάθεση: χέρι ➜ τράπεζα'; amtClass = 'transferamt'; sign = '';
+    }
+    const note = e.note ? '<div class="note">' + escapeHtml(e.note) + '</div>' : '';
+    return '<div class="entry">' +
+      '<div class="icon">' + icon + '</div>' +
+      '<div class="mid"><div class="desc">' + desc + '</div>' +
+      '<div class="date">' + fmtDate(e.date) + '</div>' + note + '</div>' +
+      '<div class="amt ' + amtClass + '">' + sign + fmt(e.amount) + '</div>' +
+      '<button class="del" onclick="delEntry(' + e.id + ')">🗑️</button>' +
+      '</div>';
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function openForm(type) {
+  formType = type;
+  formMethod = null;
+  const titles = {
+    owed: '🧾 Πόσα σου χρωστάει;',
+    paid: '💶 Πόσα πήρες;',
+    transfer: '🏦 Πόσα έβαλες στην τράπεζα;'
+  };
+  document.getElementById('f-title').textContent = titles[type];
+  document.getElementById('f-amount').value = '';
+  document.getElementById('f-date').value = todayISO();
+  document.getElementById('f-note').value = '';
+  document.getElementById('method-field').style.display = type === 'paid' ? 'block' : 'none';
+  document.getElementById('m-hand').className = 'method-btn';
+  document.getElementById('m-bank').className = 'method-btn';
+  document.getElementById('form-panel').classList.add('open');
+  document.getElementById('actions').style.display = 'none';
+  document.getElementById('f-amount').focus();
+}
+
+function setMethod(m) {
+  formMethod = m;
+  document.getElementById('m-hand').className = 'method-btn' + (m === 'hand' ? ' sel-hand' : '');
+  document.getElementById('m-bank').className = 'method-btn' + (m === 'bank' ? ' sel-bank' : '');
+}
+
+function closeForm() {
+  document.getElementById('form-panel').classList.remove('open');
+  document.getElementById('actions').style.display = 'flex';
+}
+
+function saveEntry() {
+  const raw = document.getElementById('f-amount').value.trim().replace(',', '.');
+  const amount = parseFloat(raw);
+  if (!raw || isNaN(amount) || amount <= 0) {
+    alert('Γράψε ένα ποσό, π.χ. 50');
+    return;
+  }
+  if (formType === 'paid' && !formMethod) {
+    alert('Διάλεξε: στο χέρι ή στην τράπεζα;');
+    return;
+  }
+  const entry = {
+    id: Date.now(),
+    type: formType,
+    amount: Math.round(amount * 100) / 100,
+    date: document.getElementById('f-date').value || todayISO(),
+    note: document.getElementById('f-note').value.trim()
+  };
+  if (formType === 'paid') entry.method = formMethod;
+  entries.push(entry);
+  save();
+  closeForm();
+  render();
+}
+
+function delEntry(id) {
+  const e = entries.find(x => x.id === id);
+  if (!e) return;
+  if (!confirm('Να διαγραφεί αυτή η κίνηση των ' + fmt(e.amount) + ';')) return;
+  entries = entries.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+load();
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>

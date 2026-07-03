@@ -1,0 +1,14 @@
+{
+  "name": "Τα Λεφτά μου",
+  "short_name": "Λεφτά",
+  "description": "Παρακολούθηση χρημάτων: τι μου χρωστάει το αφεντικό, τι έχω πάρει, στο χέρι και στην τράπεζα",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
